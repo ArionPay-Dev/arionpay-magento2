@@ -64,7 +64,9 @@ class Index implements HttpPostActionInterface, CsrfAwareActionInterface
                 : 'Webhook refused: ' . $e->getMessage());
             return $this->respond(401, ['error' => 'invalid_signature']);
         }
-        if (\ArionPay\Webhook::isTestEvent($event)) {
+        // "Send test webhook" events (ids evt_test_... and inv_test_...) never touch an order. Not the top-level "test" flag:
+        // since ArionPay 2.0.78 real events of test invoices carry it too, and in test mode those still pay the order.
+        if (strpos((string) $event['id'], 'evt_test_') === 0 || strpos((string) ($event['data']['invoice']['id'] ?? ''), 'inv_test_') === 0) { // PHP 7.4: no str_starts_with
             $this->config->log('Verified ArionPay test webhook received (' . $event['type'] . ').');
             return $this->respond(200, ['received' => true, 'test_event' => true]);
         }

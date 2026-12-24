@@ -124,6 +124,12 @@ class WebhookProcessor
             $this->comment($order, $this->text('ArionPay reports invoice {id} as paid, but this order is canceled or closed, so it was not changed. Check the payment in your ArionPay dashboard and handle the order by hand.', $remote));
             return;
         }
+        // Anyone can pay a test invoice with pretend money on its checkout page: in live mode it never pays an order,
+        // even one placed while the store was still in test mode. Test mode as set for the order's own store view.
+        if (!empty($remote['test']) && !$this->config->isTest((int) $order->getStoreId())) {
+            $this->comment($order, $this->text('ArionPay invoice {id} is a TEST invoice (paid with pretend money, no real payment). This store is now in live mode, so the order was NOT marked paid.', $remote));
+            return;
+        }
 
         // The invoice must still match the order: same currency, same total to the cent (not a payment tolerance:
         // it catches an order whose total was edited after the customer was sent to pay).

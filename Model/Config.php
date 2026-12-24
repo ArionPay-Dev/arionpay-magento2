@@ -14,7 +14,7 @@ use Magento\Store\Model\ScopeInterface;
 class Config
 {
     public const CODE = 'arionpay';
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.0.1';
 
     /** Fiat currencies ArionPay can price an invoice in. */
     public const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'CHF', 'JPY', 'TRY', 'AED', 'INR', 'BRL', 'RUB', 'CNY', 'SGD', 'HKD', 'KRW', 'MXN', 'PLN', 'SEK', 'NOK', 'ZAR'];
